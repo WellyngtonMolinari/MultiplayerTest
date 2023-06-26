@@ -14,6 +14,7 @@ public class NetworkSpawnerController : NetworkBehaviour, IPlayerJoined, IPlayer
     private float randomSpawnPositionRange = 5f;
 
     private List<NetworkObject> _spawnedBallObjects = new List<NetworkObject>();
+    private Dictionary<PlayerRef, NetworkObject> _cubePlayers = new Dictionary<PlayerRef, NetworkObject>();
 
     private void Update()
     {
@@ -61,10 +62,23 @@ public class NetworkSpawnerController : NetworkBehaviour, IPlayerJoined, IPlayer
     {
         var randomPos = new Vector3(Random.Range(-randomSpawnPositionRange, randomSpawnPositionRange), 2f, Random.Range(-randomSpawnPositionRange, randomSpawnPositionRange));
         var cubePlayer = Runner.Spawn(cubeNetworkPrefab, randomPos, Quaternion.identity, player);
+        _cubePlayers.Add(player, cubePlayer);
     }
 
     public void PlayerLeft(PlayerRef player)
     {
+        if (Runner.IsServer)
+        {
+            DeSpawnPlayerObject(player);
+        }
+    }
 
+    private void DeSpawnPlayerObject(PlayerRef player)
+    {
+        if (_cubePlayers.TryGetValue(player, out var demoObject))
+        {
+            Runner.Despawn(demoObject);
+            _cubePlayers.Remove(player);
+        }
     }
 }
