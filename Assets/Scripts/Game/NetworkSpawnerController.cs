@@ -5,9 +5,10 @@ using Fusion;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class NetworkSpawnerController : NetworkBehaviour
+public class NetworkSpawnerController : NetworkBehaviour, IPlayerJoined, IPlayerLeft
 {
     [SerializeField] private NetworkPrefabRef ballNetworkPrefab;
+    [SerializeField] private NetworkPrefabRef cubeNetworkPrefab;
 
     [SerializeField, Range(0f, 10f)]
     private float randomSpawnPositionRange = 5f;
@@ -46,5 +47,24 @@ public class NetworkSpawnerController : NetworkBehaviour
                 Runner.Despawn(ball);
             }
         }
+    }
+
+    public void PlayerJoined(PlayerRef player)
+    {
+        if (Runner.IsServer)
+        {
+            SpawnPlayerObject(player);
+        }
+    }
+
+    private void SpawnPlayerObject(PlayerRef player)
+    {
+        var randomPos = new Vector3(Random.Range(-randomSpawnPositionRange, randomSpawnPositionRange), 2f, Random.Range(-randomSpawnPositionRange, randomSpawnPositionRange));
+        var cubePlayer = Runner.Spawn(cubeNetworkPrefab, randomPos, Quaternion.identity, player);
+    }
+
+    public void PlayerLeft(PlayerRef player)
+    {
+
     }
 }

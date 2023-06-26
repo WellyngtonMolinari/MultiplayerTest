@@ -546,6 +546,8 @@ MonoBehaviour:
   _interpolationDataSource: 0
   ballNetworkPrefab:
     RawGuidValue: 078435f0b03460e448085deddd13e479
+  cubeNetworkPrefab:
+    RawGuidValue: 8668e55c5a0a0e946815b96071ead115
   randomSpawnPositionRange: 5
 --- !u!4 &1878485798
 Transform:
