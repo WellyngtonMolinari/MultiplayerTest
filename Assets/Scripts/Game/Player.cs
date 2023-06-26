@@ -8,6 +8,8 @@ public class Player : NetworkBehaviour
 
     [SerializeField] private GameObject localComponents;
 
+    [Networked] public CarInputData InputData { get; set; }
+
     public override void Spawned()
     {
         if (Object.HasInputAuthority)
@@ -24,8 +26,9 @@ public class Player : NetworkBehaviour
     {
         if (GetInput(out CarInputData data))
         {
-            carController.SetInputData(data);
+            InputData = data;
         }
 
+        carController.SetInputData(InputData);
     }
 }
