@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 public class NetworkSpawnerController : NetworkBehaviour, IPlayerJoined, IPlayerLeft
 {
     [SerializeField] private NetworkPrefabRef gameBallNetworkPrefab;
-    [SerializeField] private NetworkPrefabRef cubeNetworkPrefab;
+    [SerializeField] private NetworkPrefabRef playerNetworkPrefab;
 
     [SerializeField, Range(0f, 10f)]
     private float randomSpawnPositionRange = 5f;
@@ -76,7 +76,7 @@ public class NetworkSpawnerController : NetworkBehaviour, IPlayerJoined, IPlayer
     private void SpawnPlayerObject(PlayerRef player)
     {
         var randomPos = new Vector3(Random.Range(-randomSpawnPositionRange, randomSpawnPositionRange), 2f, Random.Range(-randomSpawnPositionRange, randomSpawnPositionRange));
-        var cubePlayer = Runner.Spawn(cubeNetworkPrefab, randomPos, Quaternion.identity, player);
+        var cubePlayer = Runner.Spawn(playerNetworkPrefab, randomPos, Quaternion.identity, player);
         _cubePlayers.Add(player, cubePlayer);
     }
 

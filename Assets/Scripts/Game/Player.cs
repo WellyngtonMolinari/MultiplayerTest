@@ -1,0 +1,31 @@
+using System;
+using Fusion;
+using UnityEngine;
+
+public class Player : NetworkBehaviour
+{
+    [SerializeField] private SimpleCarController carController;
+
+    [SerializeField] private GameObject localComponents;
+
+    public override void Spawned()
+    {
+        if (Object.HasInputAuthority)
+        {
+            localComponents.SetActive(true);
+        }
+        else
+        {
+            localComponents.SetActive(false);
+        }
+    }
+
+    public override void FixedUpdateNetwork()
+    {
+        if (GetInput(out CarInputData data))
+        {
+            carController.SetInputData(data);
+        }
+
+    }
+}
