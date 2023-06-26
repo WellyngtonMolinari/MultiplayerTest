@@ -1,10 +1,13 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using EditorButton;
+using Extensions;
 using Fusion;
 using Fusion.Sockets;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -14,7 +17,11 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
     [SerializeField]
     private string roamCode;
 
+    [SerializeField] private NetworkRunner networkRunnerPrefab;
+
     private NetworkRunner _networkRunner;
+    private CancellationTokenSource _cancellationTokenSource;
+
 
     public void OnPlayerJoined(NetworkRunner runner, PlayerRef player)
     {
@@ -39,44 +46,59 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
     public void OnSceneLoadDone(NetworkRunner runner) { }
     public void OnSceneLoadStart(NetworkRunner runner) { }
 
-    public async Task StartGame(GameMode mode, string sessionCode)
+    public async Task StartGame(GameMode mode, string sessionCode, CancellationToken cancellationToken)
     {
-        roamCode = sessionCode;
-        _networkRunner = gameObject.AddComponent<NetworkRunner>();
-        _networkRunner.ProvideInput = true;
 
-        var tryingHost = mode == GameMode.Host;
-        Debug.Log(tryingHost 
-            ? $"Starting as host with code {roamCode}" 
-            : $"Starting as client with code {roamCode}");
-
-        var result = await _networkRunner.StartGame(new StartGameArgs()
+        try
         {
-            GameMode = mode,
-            SessionName = roamCode,
-            Scene = SceneManager.GetActiveScene().buildIndex,
-            SceneManager = gameObject.AddComponent<NetworkSceneManagerDefault>()
-        });
+            roamCode = sessionCode;
+            if (_networkRunner == null)
+            {
+                _networkRunner = Instantiate(networkRunnerPrefab, transform);
+                _networkRunner.AddCallbacks(this);
+                _networkRunner.ProvideInput = true;
+            }
 
-        if (result.Ok)
-        {
-            Debug.Log(tryingHost ? "Game start successfully" : "Game joined successfully");
+            var tryingHost = mode == GameMode.Host;
+            Debug.Log(tryingHost
+                ? $"Starting as host with code {roamCode}"
+                : $"Starting as client with code {roamCode}");
+
+            var result = await _networkRunner.StartGame(new StartGameArgs()
+            {
+                GameMode = mode,
+                SessionName = roamCode,
+                Scene = SceneManager.GetActiveScene().buildIndex,
+                SceneManager = _networkRunner.GetComponent<NetworkSceneManagerDefault>()
+            }).WithCancellation(cancellationToken);
+
+            if (result.Ok)
+            {
+                Debug.Log(tryingHost ? "Game start successfully" : "Game joined successfully");
+            }
+            else
+            {
+                Debug.LogError("Game failed to " + (tryingHost ? "join" : "start") + " with result: " + result.ShutdownReason);
+            }
         }
-        else
+        catch (OperationCanceledException)
         {
-            Debug.LogError("Game failed to " + (tryingHost ? "join" : "start") + " with result: " + result.ShutdownReason);
+            Debug.LogError("StartGame Operation was canceled.");
+            OnStartCanceled();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("An error occorred during StartGame: " + ex.Message);
         }
     }
 
-    [Button()]
-    private void StartAsHost()
+    private void OnStartCanceled()
     {
-        StartGame(GameMode.Host, roamCode);
+        if (_networkRunner)
+        {
+            _networkRunner.Shutdown();
+            _networkRunner = null;
+        }
     }
 
-    [Button()]
-    private void StartAsClient()
-    {
-        StartGame(GameMode.Client, roamCode);
-    }
 }

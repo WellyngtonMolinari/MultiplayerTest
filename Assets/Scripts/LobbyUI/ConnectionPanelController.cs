@@ -44,14 +44,17 @@ namespace LobbyUI
             _waitingStartGameTextCoroutine = WaitingTextTask(true);
             StartCoroutine(_waitingStartGameTextCoroutine);
 
-            await Managers.Instance.networkManager.StartGame(GameMode.Host, SessionCodeGenerator.GenerateSessionCode());
+            _cancellationTokenSource = new CancellationTokenSource();
+            var cancellationToken = _cancellationTokenSource.Token;
+
+            await Managers.Instance.networkManager.StartGame(GameMode.Host, SessionCodeGenerator.GenerateSessionCode(), cancellationToken);
 
             if (_waitingStartGameTextCoroutine != null)
             {
                 StopCoroutine(_waitingStartGameTextCoroutine);
             }
 
-            infoText.text = string.Empty;
+            infoText.text = String.Empty;
 
             if (cancelButton != null)
             {
@@ -69,14 +72,19 @@ namespace LobbyUI
             _waitingStartGameTextCoroutine = WaitingTextTask(false);
             StartCoroutine(_waitingStartGameTextCoroutine);
 
-            await Managers.Instance.networkManager.StartGame(GameMode.Client, _roomCodeInputField.text);
+            _cancellationTokenSource = new CancellationTokenSource();
+            var cancellationToken = _cancellationTokenSource.Token;
+
+
+            
+            await Managers.Instance.networkManager.StartGame(GameMode.Client, _roomCodeInputField.text, cancellationToken);
 
             if (_waitingStartGameTextCoroutine != null)
             {
                 StopCoroutine(_waitingStartGameTextCoroutine);
             }
 
-            infoText.text = string.Empty;
+            infoText.text = String.Empty;
 
             if (cancelButton != null)
             {
@@ -87,6 +95,15 @@ namespace LobbyUI
 
         public void OnCancelButtonClicked()
         {
+            infoText.text = String.Empty;
+
+            _cancellationTokenSource?.Cancel();
+
+            if (_waitingStartGameTextCoroutine != null)
+            {
+                StopCoroutine(_waitingStartGameTextCoroutine);
+            }
+
             infoText.text = String.Empty;
             SetDefaultState();
         }
