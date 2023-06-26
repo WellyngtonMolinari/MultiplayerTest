@@ -18,6 +18,14 @@ public class CameraController : MonoBehaviour
         UpdateCameraStates();
     }
 
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.C))
+        {
+            ToggleCamera();
+        }
+    }
+
     private void UpdateCameraStates()
     {
         if (_isCarCameraActive)
@@ -37,5 +45,10 @@ public class CameraController : MonoBehaviour
     {
         _isCarCameraActive = !_isCarCameraActive;
         UpdateCameraStates();
+    }
+
+    public void SetGameBall(Transform ballVisual)
+    {
+        ballCamera.LookAt = ballVisual;
     }
 }

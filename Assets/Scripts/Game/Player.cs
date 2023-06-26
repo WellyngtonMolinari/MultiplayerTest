@@ -7,6 +7,7 @@ public class Player : NetworkBehaviour
     [SerializeField] private SimpleCarController carController;
 
     [SerializeField] private GameObject localComponents;
+    [SerializeField] private CameraController cameraController;
 
     [Networked] public CarInputData InputData { get; set; }
 
@@ -30,5 +31,10 @@ public class Player : NetworkBehaviour
         }
 
         carController.SetInputData(InputData);
+    }
+
+    public void SetGameBall(Transform ballVisual)
+    {
+        cameraController.SetGameBall(ballVisual);
     }
 }
