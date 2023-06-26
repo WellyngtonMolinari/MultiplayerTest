@@ -21,6 +21,7 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
 
     private NetworkRunner _networkRunner;
     private CancellationTokenSource _cancellationTokenSource;
+    private readonly int _gameSceneIndex = 1;
 
 
     public void OnPlayerJoined(NetworkRunner runner, PlayerRef player)
@@ -68,7 +69,7 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
             {
                 GameMode = mode,
                 SessionName = roamCode,
-                Scene = SceneManager.GetActiveScene().buildIndex,
+                Scene = _gameSceneIndex,
                 SceneManager = _networkRunner.GetComponent<NetworkSceneManagerDefault>()
             }).WithCancellation(cancellationToken);
 

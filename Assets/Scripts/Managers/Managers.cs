@@ -18,6 +18,9 @@ public class Managers : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
         _instance = this;
+
+        DontDestroyOnLoad(gameObject);
     }
 }

@@ -693,6 +693,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   roamCode: test
+  networkRunnerPrefab: {fileID: 9221938848012887244, guid: c2a7627e48a3bda498a73979cacfc7b5,
+    type: 3}
 --- !u!4 &794883465
 Transform:
   m_ObjectHideFlags: 0
