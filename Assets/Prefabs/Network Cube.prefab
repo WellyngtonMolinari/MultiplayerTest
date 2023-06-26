@@ -141,6 +141,7 @@ GameObject:
   - component: {fileID: 3806875415620062311}
   - component: {fileID: 3398049581293558198}
   - component: {fileID: 3398049581293558197}
+  - component: {fileID: 1083861861757620433}
   m_Layer: 0
   m_Name: Network Cube
   m_TagString: Untagged
@@ -245,8 +246,24 @@ MonoBehaviour:
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: 3398049581293558198}
+  - {fileID: 1083861861757620433}
   - {fileID: 3398049581293558199}
   SimulationBehaviours: []
+--- !u!114 &1083861861757620433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2583231026487038963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7aae70bb76ff91f48b230314884f8576, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _interpolationDataSource: 0
+  localSlideParent: {fileID: 5755308603650593619}
+  force: 1000
 --- !u!1 &5755308603650593619
 GameObject:
   m_ObjectHideFlags: 0

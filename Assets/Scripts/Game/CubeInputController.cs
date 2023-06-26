@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Fusion;
 using Fusion.Sockets;
+using NetworkInputs;
 using UnityEngine;
 
 public class CubeInputController : NetworkBehaviour, INetworkRunnerCallbacks
@@ -21,18 +22,6 @@ public class CubeInputController : NetworkBehaviour, INetworkRunnerCallbacks
         }
     }
 
-    // Start is called before the first frame update
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
     public void OnPlayerJoined(NetworkRunner runner, PlayerRef player) { }
     public void OnPlayerLeft(NetworkRunner runner, PlayerRef player) { }
     public void OnInput(NetworkRunner runner, NetworkInput input)
@@ -40,7 +29,13 @@ public class CubeInputController : NetworkBehaviour, INetworkRunnerCallbacks
         _horizontalValue = Input.GetAxis(Horizontal);
         _verticalValue = Input.GetAxis(Vertical);
 
-        Debug.Log("Hor Value: "+ _horizontalValue + " - " + "Vert Value: " + _verticalValue);
+        var data = new CubeInputData()
+        {
+            Horizontal = _horizontalValue,
+            Vertical = _verticalValue
+        };
+
+        input.Set(data);
     }
     public void OnInputMissing(NetworkRunner runner, PlayerRef player, NetworkInput input) { }
     public void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason) { }
