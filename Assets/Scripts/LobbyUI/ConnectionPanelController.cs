@@ -17,45 +17,74 @@ namespace LobbyUI
         [SerializeField] private GameObject backButton;
         [SerializeField] private GameObject cancelButton;
         [SerializeField] private TextMeshProUGUI infoText;
-        
+
         private TMP_InputField _roomCodeInputField;
         private IEnumerator _waitingStartGameTextCoroutine;
         private CancellationTokenSource _cancellationTokenSource;
         private readonly string _hostWaitingText = "Waiting to create game";
         private readonly string _clientWaitingText = "Waiting to join game";
         private readonly float _timeToChangeDot = 0.5f;
-        
+
         private void Awake()
         {
             _roomCodeInputField = roomCodeInputField.GetComponent<TMP_InputField>();
         }
-        
+
         private void Start()
         {
             SetDefaultState();
         }
-        
+
         public async void OnHostButtonClicked()
         {
             cancelButton.SetActive(true);
             hostButton.SetActive(false);
             joinButton.SetActive(false);
-            
+
             _waitingStartGameTextCoroutine = WaitingTextTask(true);
             StartCoroutine(_waitingStartGameTextCoroutine);
 
             await Managers.Instance.networkManager.StartGame(GameMode.Host, SessionCodeGenerator.GenerateSessionCode());
+
+            if (_waitingStartGameTextCoroutine != null)
+            {
+                StopCoroutine(_waitingStartGameTextCoroutine);
+            }
+
+            infoText.text = string.Empty;
+
+            if (cancelButton != null)
+            {
+                cancelButton.SetActive(false);
+            }
         }
-        
+
         public async void OnClientEnteredButtonClicked()
         {
-            //cancelButton.SetActive(true);
-            //roomCodeInputField.SetActive(false);
-            //enterButton.SetActive(false);
-            //backButton.SetActive(false);
-            
+            cancelButton.SetActive(true);
+            roomCodeInputField.SetActive(false);
+            enterButton.SetActive(false);
+            backButton.SetActive(false);
+
+            _waitingStartGameTextCoroutine = WaitingTextTask(false);
+            StartCoroutine(_waitingStartGameTextCoroutine);
+
+            await Managers.Instance.networkManager.StartGame(GameMode.Client, _roomCodeInputField.text);
+
+            if (_waitingStartGameTextCoroutine != null)
+            {
+                StopCoroutine(_waitingStartGameTextCoroutine);
+            }
+
+            infoText.text = string.Empty;
+
+            if (cancelButton != null)
+            {
+                cancelButton.SetActive(false);
+            }
+
         }
-        
+
         public void OnCancelButtonClicked()
         {
             infoText.text = String.Empty;
@@ -76,7 +105,7 @@ namespace LobbyUI
         {
             SetDefaultState();
         }
-        
+
         private void SetDefaultState()
         {
             hostButton.SetActive(true);
@@ -87,13 +116,13 @@ namespace LobbyUI
             cancelButton.SetActive(false);
             infoText.text = String.Empty;
         }
-        
+
         private IEnumerator WaitingTextTask(bool isHost)
         {
             while (true)
             {
                 infoText.text = isHost ? _hostWaitingText : _clientWaitingText;
-            
+
                 yield return new WaitForSeconds(_timeToChangeDot);
                 infoText.text += ".";
                 yield return new WaitForSeconds(_timeToChangeDot);
