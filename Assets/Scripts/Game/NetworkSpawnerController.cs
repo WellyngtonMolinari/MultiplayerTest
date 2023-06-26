@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Fusion;
@@ -11,11 +12,18 @@ public class NetworkSpawnerController : NetworkBehaviour
     [SerializeField, Range(0f, 10f)]
     private float randomSpawnPositionRange = 5f;
 
+    private List<NetworkObject> _spawnedBallObjects = new List<NetworkObject>();
+
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Z))
         {
             SpawnBall();
+        }
+
+        if (Input.GetKeyDown(KeyCode.X))
+        {
+            DesSpawnBalls();
         }
     }
 
@@ -24,7 +32,19 @@ public class NetworkSpawnerController : NetworkBehaviour
         if (Runner.IsServer)
         {
             var randomPos = new Vector3(Random.Range(-randomSpawnPositionRange, randomSpawnPositionRange), 2f, Random.Range(-randomSpawnPositionRange, randomSpawnPositionRange));
-            Runner.Spawn(ballNetworkPrefab, randomPos, Quaternion.identity);
+            var ballNetworkObject = Runner.Spawn(ballNetworkPrefab, randomPos, Quaternion.identity);
+            _spawnedBallObjects.Add(ballNetworkObject);
+        }
+    }
+
+    private void DesSpawnBalls()
+    {
+        if (Runner.IsServer)
+        {
+            foreach (var ball in _spawnedBallObjects)
+            {
+                Runner.Despawn(ball);
+            }
         }
     }
 }
