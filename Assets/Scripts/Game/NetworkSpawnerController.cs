@@ -7,7 +7,7 @@ using Random = UnityEngine.Random;
 
 public class NetworkSpawnerController : NetworkBehaviour, IPlayerJoined, IPlayerLeft
 {
-    [SerializeField] private NetworkPrefabRef ballNetworkPrefab;
+    [SerializeField] private NetworkPrefabRef gameBallNetworkPrefab;
     [SerializeField] private NetworkPrefabRef cubeNetworkPrefab;
 
     [SerializeField, Range(0f, 10f)]
@@ -15,6 +15,21 @@ public class NetworkSpawnerController : NetworkBehaviour, IPlayerJoined, IPlayer
 
     private List<NetworkObject> _spawnedBallObjects = new List<NetworkObject>();
     private Dictionary<PlayerRef, NetworkObject> _cubePlayers = new Dictionary<PlayerRef, NetworkObject>();
+    private NetworkObject _ball;
+
+    public override void Spawned()
+    {
+        if (Runner.IsServer)
+        {
+            SpawnGameBall();
+        }
+    }
+
+    private void SpawnGameBall()
+    {
+        var pos = new Vector3(0, 2f, 0);
+        var _ball = Runner.Spawn(gameBallNetworkPrefab, pos, Quaternion.identity);
+    }
 
     private void Update()
     {
@@ -34,7 +49,7 @@ public class NetworkSpawnerController : NetworkBehaviour, IPlayerJoined, IPlayer
         if (Runner.IsServer)
         {
             var randomPos = new Vector3(Random.Range(-randomSpawnPositionRange, randomSpawnPositionRange), 2f, Random.Range(-randomSpawnPositionRange, randomSpawnPositionRange));
-            var ballNetworkObject = Runner.Spawn(ballNetworkPrefab, randomPos, Quaternion.identity);
+            var ballNetworkObject = Runner.Spawn(gameBallNetworkPrefab, randomPos, Quaternion.identity);
             _spawnedBallObjects.Add(ballNetworkObject);
         }
     }
