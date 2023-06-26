@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using EditorButton;
 using Fusion;
 using Fusion.Sockets;
@@ -38,13 +39,16 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
     public void OnSceneLoadDone(NetworkRunner runner) { }
     public void OnSceneLoadStart(NetworkRunner runner) { }
 
-    private async void StartGame(GameMode mode)
+    public async Task StartGame(GameMode mode, string sessionCode)
     {
+        roamCode = sessionCode;
         _networkRunner = gameObject.AddComponent<NetworkRunner>();
         _networkRunner.ProvideInput = true;
 
         var tryingHost = mode == GameMode.Host;
-        Debug.Log(tryingHost ? "Trying to host" : "Trying to join");
+        Debug.Log(tryingHost 
+            ? $"Starting as host with code {roamCode}" 
+            : $"Starting as client with code {roamCode}");
 
         var result = await _networkRunner.StartGame(new StartGameArgs()
         {
@@ -60,19 +64,19 @@ public class NetworkManager : MonoBehaviour, INetworkRunnerCallbacks
         }
         else
         {
-            Debug.LogError("Game failed to " + (tryingHost ? "join" : "start") + " with result: "+ result.ShutdownReason);
+            Debug.LogError("Game failed to " + (tryingHost ? "join" : "start") + " with result: " + result.ShutdownReason);
         }
     }
 
     [Button()]
     private void StartAsHost()
     {
-        StartGame(GameMode.Host);
+        StartGame(GameMode.Host, roamCode);
     }
 
     [Button()]
     private void StartAsClient()
     {
-        StartGame(GameMode.Client);
+        StartGame(GameMode.Client, roamCode);
     }
 }

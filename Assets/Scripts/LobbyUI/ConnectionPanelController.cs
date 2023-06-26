@@ -43,6 +43,8 @@ namespace LobbyUI
             
             _waitingStartGameTextCoroutine = WaitingTextTask(true);
             StartCoroutine(_waitingStartGameTextCoroutine);
+
+            await Managers.Instance.networkManager.StartGame(GameMode.Host, SessionCodeGenerator.GenerateSessionCode());
         }
         
         public async void OnClientEnteredButtonClicked()
